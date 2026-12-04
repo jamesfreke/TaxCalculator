@@ -1,0 +1,86 @@
+@let current = state();
+
+<div class="page-header">
+  <h1>Invoices</h1>
+  <a mat-flat-button routerLink="/invoices/new">New invoice</a>
+</div>
+
+<div class="filters">
+  <app-date-filter [value]="current.dates" [taxYears]="taxYears()" (valueChange)="changeDates($event)" />
+
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select [value]="current.isPaid" (selectionChange)="changePaid($event.value)">
+      <mat-option [value]="null">All</mat-option>
+      <mat-option [value]="true">Paid</mat-option>
+      <mat-option [value]="false">Unpaid</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-stroked-button type="button" (click)="largestFirst()">Largest first</button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (page(); as result) {
+  <p class="summary muted" data-testid="summary">
+    {{ result.totalCount }} {{ result.totalCount === 1 ? 'invoice' : 'invoices' }} totalling
+    <strong>{{ result.totalAmount | currency }}</strong>
+  </p>
+
+  <div class="table-scroll">
+    <table
+      mat-table
+      [dataSource]="result.items"
+      matSort
+      [matSortActive]="current.sortBy"
+      [matSortDirection]="current.sortDirection"
+      (matSortChange)="sort($event)">
+      <ng-container matColumnDef="invoiceNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Number</th>
+        <td mat-cell *matCellDef="let invoice">{{ invoice.invoiceNumber }}</td>
+      </ng-container>
+      <ng-container matColumnDef="client">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
+        <td mat-cell *matCellDef="let invoice">{{ invoice.clientName ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="invoiceDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let invoice">{{ invoice.invoiceDate | date: 'd MMM y' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="paidDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Paid</th>
+        <td mat-cell *matCellDef="let invoice">
+          {{ invoice.paidDate ? (invoice.paidDate | date: 'd MMM y') : 'Unpaid' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">Amount</th>
+        <td mat-cell *matCellDef="let invoice" class="num">{{ invoice.amount | currency }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let invoice" class="num">
+          <a mat-button [routerLink]="['/invoices', invoice.invoiceId]">Edit</a>
+          <button mat-button type="button" (click)="delete(invoice)">Delete</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell muted" [attr.colspan]="columns.length">No invoices match these filters.</td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="result.totalCount"
+    [pageIndex]="current.page - 1"
+    [pageSize]="current.pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="changePage($event)"
+    aria-label="Select page of invoices" />
+}

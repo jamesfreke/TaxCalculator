@@ -1,0 +1,42 @@
+@host = http://localhost:5231
+
+### Anonymous estimate
+POST {{host}}/api/estimate
+Content-Type: application/json
+
+{
+  "taxYearId": 2026,
+  "region": "RestOfUk",
+  "tradingIncome": 50000,
+  "allowableExpenses": 10000,
+  "otherIncome": [{ "type": "SavingsInterest", "grossAmount": 1500, "taxDeducted": 0, "studentLoanDeducted": 0 }],
+  "pensionContributionsNet": 2000,
+  "studentLoanPlans": ["Plan2"]
+}
+
+### Register (copy accessToken from the response into @token below)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "jo@example.com",
+  "password": "correct horse battery",
+  "firstName": "Jo",
+  "lastName": "Bloggs",
+  "taxRegion": "Scotland",
+  "studentLoanPlans": ["Plan4"]
+}
+
+###
+@token = paste-access-token-here
+
+### Invoices for May 2026, largest first
+GET {{host}}/api/invoices?from=2026-05-01&to=2026-05-31&sortBy=amount&sortDirection=desc
+Authorization: Bearer {{token}}
+
+### Full calculation for 2026/27
+POST {{host}}/api/calculations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "taxYearId": 2026 }

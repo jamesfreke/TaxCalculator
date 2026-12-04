@@ -1,0 +1,82 @@
+@let c = calculation();
+
+<section class="headline">
+  <mat-card appearance="outlined" class="due">
+    <mat-card-content>
+      <div class="label">{{ isRefund() ? 'Repayment due to you' : 'Amount to pay' }} for {{ c.taxYearLabel }}</div>
+      <div class="value" data-testid="amount-due">{{ (isRefund() ? -c.amountDue : c.amountDue) | currency }}</div>
+      @if (c.paymentOnAccount > 0) {
+        <div class="hint">
+          Plus two payments on account of {{ c.paymentOnAccount | currency }} towards next year
+          (31 January and 31 July).
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <dl class="figures">
+    <div><dt>Total income</dt><dd>{{ c.totalIncome | currency }}</dd></div>
+    <div><dt>Personal allowance</dt><dd>{{ c.personalAllowance | currency }}</dd></div>
+    <div><dt>Taxable income</dt><dd>{{ c.taxableIncome | currency }}</dd></div>
+    <div><dt>Income tax</dt><dd data-testid="income-tax">{{ c.incomeTax | currency }}</dd></div>
+    <div><dt>Class 4 NI</dt><dd data-testid="class4">{{ c.class4NI | currency }}</dd></div>
+    @if (c.studentLoanRepayment > 0) {
+      <div><dt>Student loan</dt><dd>{{ c.studentLoanRepayment | currency }}</dd></div>
+    }
+    <div class="total"><dt>Total tax bill</dt><dd>{{ c.totalLiability | currency }}</dd></div>
+    @if (c.taxDeductedAtSource > 0 || c.studentLoanDeductedAtSource > 0) {
+      <div><dt>Already paid through PAYE</dt><dd>−{{ c.taxDeductedAtSource + c.studentLoanDeductedAtSource | currency }}</dd></div>
+    }
+  </dl>
+</section>
+
+@if (c.warnings.length) {
+  <ul class="warnings" aria-label="Things to be aware of">
+    @for (warning of c.warnings; track warning.code) {
+      <li>{{ warning.message }}</li>
+    }
+  </ul>
+}
+
+<section class="profit">
+  <h3>Self-employment profit</h3>
+  <dl class="figures">
+    <div><dt>Income received</dt><dd>{{ c.tradingIncome | currency }}</dd></div>
+    <div>
+      <dt>{{ c.usedTradingAllowance ? 'Trading allowance (better than your expenses)' : 'Allowable expenses' }}</dt>
+      <dd>−{{ c.tradingIncome - c.tradingProfit | currency }}</dd>
+    </div>
+    <div class="total"><dt>Profit</dt><dd>{{ c.tradingProfit | currency }}</dd></div>
+    @if (c.pensionContributionsGross > 0) {
+      <div><dt>Pension contributions (gross)</dt><dd>{{ c.pensionContributionsGross | currency }}</dd></div>
+    }
+  </dl>
+</section>
+
+@for (section of sections(); track section.title) {
+  <section class="breakdown">
+    <h3>{{ section.title }}</h3>
+    <table>
+      <thead>
+        <tr><th>Band</th><th class="num">Amount</th><th class="num">Rate</th><th class="num">Due</th></tr>
+      </thead>
+      <tbody>
+        @for (line of section.lines; track $index) {
+          <tr>
+            <td>{{ line.bandName }}</td>
+            <td class="num">{{ line.amount | currency }}</td>
+            <td class="num">{{ line.rate | percent: '1.0-2' }}</td>
+            <td class="num">{{ line.tax | currency }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3">Total</td><td class="num">{{ section.total | currency }}</td></tr>
+      </tfoot>
+    </table>
+  </section>
+}
+
+<p class="disclaimer">
+  This is an estimate to help you plan. It does not replace your Self Assessment return or professional advice.
+</p>

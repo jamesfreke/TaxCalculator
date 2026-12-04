@@ -1,0 +1,46 @@
+.year-select {
+  min-width: 160px;
+}
+
+.calculate {
+  margin-bottom: 8px;
+}
+
+h3 {
+  font: var(--mat-sys-title-small);
+  margin: 16px 0 4px;
+}
+
+.entries {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .total {
+    font-weight: 600;
+  }
+}
+
+.entry-form {
+  display: grid;
+  gap: 4px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}

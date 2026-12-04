@@ -1,0 +1,45 @@
+@let current = value();
+
+<mat-button-toggle-group
+  [value]="current.preset"
+  (change)="choosePreset($event.value)"
+  aria-label="Date range"
+  hideSingleSelectionIndicator>
+  <mat-button-toggle value="all">All</mat-button-toggle>
+  <mat-button-toggle value="month">Month</mat-button-toggle>
+  <mat-button-toggle value="taxYear">Tax year</mat-button-toggle>
+  <mat-button-toggle value="custom">Custom</mat-button-toggle>
+</mat-button-toggle-group>
+
+@switch (current.preset) {
+  @case ('month') {
+    <mat-form-field>
+      <mat-label>Month</mat-label>
+      <input matInput type="month" [value]="current.month" (change)="chooseMonth($any($event.target).value)" />
+    </mat-form-field>
+  }
+  @case ('taxYear') {
+    <mat-form-field>
+      <mat-label>Tax year</mat-label>
+      <mat-select [value]="current.taxYear" (selectionChange)="chooseTaxYear($event.value)">
+        @for (year of taxYears(); track year.taxYearId) {
+          <mat-option [value]="year.taxYearId">{{ year.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @case ('custom') {
+    <form class="custom" [formGroup]="custom" (ngSubmit)="applyCustom()">
+      <mat-form-field>
+        <mat-label>From</mat-label>
+        <input matInput type="date" formControlName="from" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>To</mat-label>
+        <input matInput type="date" formControlName="to" />
+        <mat-error>{{ custom.controls.to | fieldError }}</mat-error>
+      </mat-form-field>
+      <button mat-stroked-button type="submit">Apply</button>
+    </form>
+  }
+}

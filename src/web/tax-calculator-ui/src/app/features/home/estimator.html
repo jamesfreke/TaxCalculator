@@ -1,0 +1,124 @@
+<div class="layout">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Tax year</mat-label>
+            <mat-select formControlName="taxYearId">
+              @for (year of taxYears(); track year.taxYearId) {
+                <mat-option [value]="year.taxYearId">{{ year.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ form.controls.taxYearId | fieldError }}</mat-error>
+          </mat-form-field>
+
+          <div class="full">
+            <label id="region-label" class="group-label">Where do you live for tax purposes?</label>
+            <mat-radio-group formControlName="region" aria-labelledby="region-label" class="stacked">
+              @for (region of regions; track region.value) {
+                <mat-radio-button [value]="region.value">{{ region.label }}</mat-radio-button>
+              }
+            </mat-radio-group>
+            @if (form.controls.region.touched && form.controls.region.invalid) {
+              <div class="form-error">{{ form.controls.region | fieldError }}</div>
+            }
+          </div>
+
+          <mat-form-field>
+            <mat-label>Self-employment income</mat-label>
+            <span matTextPrefix>£&nbsp;</span>
+            <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="tradingIncome" />
+            <mat-hint>Money received from customers this tax year</mat-hint>
+            <mat-error>{{ form.controls.tradingIncome | fieldError }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Allowable expenses</mat-label>
+            <span matTextPrefix>£&nbsp;</span>
+            <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="allowableExpenses" />
+            <mat-hint>If under £1,000 the trading allowance is used instead</mat-hint>
+            <mat-error>{{ form.controls.allowableExpenses | fieldError }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Personal pension contributions</mat-label>
+            <span matTextPrefix>£&nbsp;</span>
+            <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="pensionContributionsNet" />
+            <mat-hint>What you paid in; your provider adds 20%</mat-hint>
+            <mat-error>{{ form.controls.pensionContributionsNet | fieldError }}</mat-error>
+          </mat-form-field>
+
+          <fieldset class="full plans">
+            <legend class="group-label">Student loans</legend>
+            @for (plan of plans(); track plan.plan) {
+              <mat-checkbox
+                [checked]="form.controls.studentLoanPlans.value.includes(plan.plan)"
+                (change)="togglePlan(plan.plan, $event.checked)">
+                {{ plan.name }}
+              </mat-checkbox>
+            }
+          </fieldset>
+        </div>
+
+        <h2>Other income <span class="muted">(optional)</span></h2>
+        <div formArrayName="otherIncome">
+          @for (row of otherIncome.controls; track row; let i = $index) {
+            <div class="other-income-row" [formGroupName]="i">
+              <mat-form-field>
+                <mat-label>Type</mat-label>
+                <mat-select formControlName="type" (selectionChange)="typeChanged(row)">
+                  @for (type of incomeTypes(); track type.type) {
+                    <mat-option [value]="type.type">{{ type.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Gross amount</mat-label>
+                <span matTextPrefix>£&nbsp;</span>
+                <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="grossAmount" />
+                <mat-error>{{ row.controls.grossAmount | fieldError }}</mat-error>
+              </mat-form-field>
+              @if (allowsTaxDeducted(row.controls.type.value)) {
+                <mat-form-field>
+                  <mat-label>Tax already deducted</mat-label>
+                  <span matTextPrefix>£&nbsp;</span>
+                  <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="taxDeducted" />
+                  <mat-error>{{ row.controls.taxDeducted | fieldError }}</mat-error>
+                </mat-form-field>
+              }
+              @if (allowsStudentLoanDeducted(row.controls.type.value)) {
+                <mat-form-field>
+                  <mat-label>Student loan deducted</mat-label>
+                  <span matTextPrefix>£&nbsp;</span>
+                  <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="studentLoanDeducted" />
+                  <mat-error>{{ row.controls.studentLoanDeducted | fieldError }}</mat-error>
+                </mat-form-field>
+              }
+              <button mat-button type="button" (click)="removeOtherIncome(i)">Remove</button>
+            </div>
+          }
+        </div>
+        <button mat-stroked-button type="button" (click)="addOtherIncome()">Add other income</button>
+
+        @if (formError()) {
+          <p class="form-error" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button mat-flat-button type="submit" [disabled]="loading()">Estimate my tax</button>
+        </div>
+        @if (loading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (result(); as calculation) {
+    <section aria-live="polite" class="result">
+      <h2>Your estimate</h2>
+      <app-calculation-result [calculation]="calculation" />
+    </section>
+  }
+</div>

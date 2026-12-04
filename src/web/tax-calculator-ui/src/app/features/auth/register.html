@@ -1,0 +1,59 @@
+<mat-card appearance="outlined" class="auth-card">
+  <mat-card-content>
+    <h1>Create an account</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>First name</mat-label>
+          <input matInput autocomplete="given-name" formControlName="firstName" />
+          <mat-error>{{ form.controls.firstName | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Last name</mat-label>
+          <input matInput autocomplete="family-name" formControlName="lastName" />
+          <mat-error>{{ form.controls.lastName | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="full">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" autocomplete="email" formControlName="email" />
+          <mat-error>{{ form.controls.email | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="full">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" autocomplete="new-password" formControlName="password" />
+          <mat-hint>At least {{ minPasswordLength }} characters</mat-hint>
+          <mat-error>{{ form.controls.password | fieldError }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <label id="register-region" class="group-label">Where do you live for tax purposes?</label>
+      <mat-radio-group formControlName="taxRegion" aria-labelledby="register-region" class="stacked">
+        @for (region of regions; track region.value) {
+          <mat-radio-button [value]="region.value">{{ region.label }}</mat-radio-button>
+        }
+      </mat-radio-group>
+      @if (form.controls.taxRegion.touched && form.controls.taxRegion.invalid) {
+        <div class="form-error">{{ form.controls.taxRegion | fieldError }}</div>
+      }
+
+      <fieldset>
+        <legend class="group-label">Student loans you are repaying</legend>
+        @for (plan of plans(); track plan.plan) {
+          <mat-checkbox
+            [checked]="form.controls.studentLoanPlans.value.includes(plan.plan)"
+            (change)="togglePlan(plan.plan, $event.checked)">
+            {{ plan.name }}
+          </mat-checkbox>
+        }
+      </fieldset>
+
+      @if (formError()) {
+        <p class="form-error" role="alert">{{ formError() }}</p>
+      }
+      <div class="form-actions">
+        <button mat-flat-button type="submit" [disabled]="loading()">Create account</button>
+        <a mat-button routerLink="/login">I already have an account</a>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

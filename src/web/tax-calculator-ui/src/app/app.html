@@ -1,0 +1,61 @@
+<header #header class="app-header">
+  <mat-toolbar class="toolbar">
+    <a class="brand" routerLink="/">Self-employed tax</a>
+
+    <nav class="wide-only links" aria-label="Main">
+      @if (auth.isAuthenticated()) {
+        @for (link of links; track link.path) {
+          <a mat-button [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+        }
+      }
+    </nav>
+
+    <span class="spacer"></span>
+
+    <div class="wide-only account">
+      @if (auth.profile(); as profile) {
+        <a mat-button routerLink="/profile" routerLinkActive="active">{{ profile.firstName }}</a>
+        <button mat-button type="button" (click)="logout()">Sign out</button>
+      } @else {
+        <a mat-button routerLink="/login">Sign in</a>
+        <a mat-flat-button routerLink="/register">Create account</a>
+      }
+    </div>
+
+    <button
+      #menuToggle
+      class="menu-toggle"
+      type="button"
+      [class.open]="menuOpen()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="mobile-menu"
+      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+      (click)="toggleMenu()">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+  </mat-toolbar>
+
+  <!-- Always rendered so it can slide open; inert while closed so hidden links cannot be focused. -->
+  <div id="mobile-menu" class="mobile-menu" [class.open]="menuOpen()" [inert]="!menuOpen()">
+    <nav class="mobile-menu-inner" aria-label="Main">
+      @if (auth.profile(); as profile) {
+        @for (link of links; track link.path) {
+          <a class="menu-item" [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+        }
+        <hr />
+        <a class="menu-item" routerLink="/profile" routerLinkActive="active">Profile ({{ profile.firstName }})</a>
+        <button class="menu-item" type="button" (click)="logout()">Sign out</button>
+      } @else {
+        <a class="menu-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Tax estimator</a>
+        <a class="menu-item" routerLink="/login" routerLinkActive="active">Sign in</a>
+        <a class="menu-item" routerLink="/register" routerLinkActive="active">Create account</a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>

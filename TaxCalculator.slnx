@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/api/">
+    <Project Path="src/api/TaxCalculator.Api/TaxCalculator.Api.csproj" />
+    <Project Path="src/api/TaxCalculator.Core/TaxCalculator.Core.csproj" />
+    <Project Path="src/api/TaxCalculator.Database/TaxCalculator.Database.csproj" />
+    <Project Path="src/api/TaxCalculator.Infrastructure/TaxCalculator.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TaxCalculator.Core.Tests/TaxCalculator.Core.Tests.csproj" />
+    <Project Path="tests/TaxCalculator.IntegrationTests/TaxCalculator.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

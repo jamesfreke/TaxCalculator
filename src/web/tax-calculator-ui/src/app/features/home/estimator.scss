@@ -1,0 +1,38 @@
+.layout {
+  display: grid;
+  gap: 24px;
+}
+
+.group-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.stacked {
+  display: flex;
+  flex-direction: column;
+}
+
+.plans {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.other-income-row {
+  display: grid;
+  gap: 4px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+}

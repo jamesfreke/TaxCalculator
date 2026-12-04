@@ -1,0 +1,92 @@
+@let current = state();
+
+<div class="page-header">
+  <h1>Expenses</h1>
+  <a mat-flat-button routerLink="/expenses/new">New expense</a>
+</div>
+
+<div class="filters">
+  <app-date-filter [value]="current.dates" [taxYears]="taxYears()" (valueChange)="changeDates($event)" />
+
+  <mat-form-field>
+    <mat-label>Category</mat-label>
+    <mat-select [value]="current.categoryId" (selectionChange)="changeCategory($event.value)">
+      <mat-option [value]="null">All categories</mat-option>
+      @for (category of categories(); track category.expenseCategoryId) {
+        <mat-option [value]="category.expenseCategoryId">{{ category.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-stroked-button type="button" (click)="largestFirst()">Largest first</button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (page(); as result) {
+  <p class="summary muted">
+    {{ result.totalCount }} {{ result.totalCount === 1 ? 'expense' : 'expenses' }} totalling
+    <strong>{{ result.totalAmount | currency }}</strong>
+  </p>
+
+  <div class="table-scroll">
+    <table
+      mat-table
+      [dataSource]="result.items"
+      matSort
+      [matSortActive]="current.sortBy"
+      [matSortDirection]="current.sortDirection"
+      (matSortChange)="sort($event)">
+      <ng-container matColumnDef="expenseDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let expense">{{ expense.expenseDate | date: 'd MMM y' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="category">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+        <td mat-cell *matCellDef="let expense">
+          {{ expense.categoryName }}
+          @if (!expense.isAllowable) {
+            <span class="not-allowable">(not allowable)</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="supplier">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Supplier</th>
+        <td mat-cell *matCellDef="let expense">{{ expense.supplier ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">Amount</th>
+        <td mat-cell *matCellDef="let expense" class="num">{{ expense.amount | currency }}</td>
+      </ng-container>
+      <ng-container matColumnDef="allowable">
+        <th mat-header-cell *matHeaderCellDef class="num">Allowable</th>
+        <td mat-cell *matCellDef="let expense" class="num">
+          {{ (expense.isAllowable ? expense.allowableAmount : 0) | currency }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let expense" class="num">
+          <a mat-button [routerLink]="['/expenses', expense.expenseId]">Edit</a>
+          <button mat-button type="button" (click)="delete(expense)">Delete</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell muted" [attr.colspan]="columns.length">No expenses match these filters.</td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="result.totalCount"
+    [pageIndex]="current.page - 1"
+    [pageSize]="current.pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="changePage($event)"
+    aria-label="Select page of expenses" />
+}

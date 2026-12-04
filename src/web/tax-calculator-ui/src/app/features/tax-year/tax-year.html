@@ -1,0 +1,128 @@
+<div class="page-header">
+  <h1>Tax year</h1>
+  <mat-form-field class="year-select">
+    <mat-label>Tax year</mat-label>
+    <mat-select [value]="selectedYear()" (selectionChange)="selectYear($event.value)">
+      @for (year of taxYears(); track year.taxYearId) {
+        <mat-option [value]="year.taxYearId">{{ year.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<mat-card appearance="outlined" class="calculate">
+  <mat-card-content>
+    <p>
+      The calculation uses invoices <strong>paid</strong> in this tax year, your allowable expenses, the income and
+      pension contributions below, and the region and student loans on your profile.
+    </p>
+    <button mat-flat-button type="button" (click)="calculate()" [disabled]="calculating() || selectedYear() === null">
+      Calculate my tax for this year
+    </button>
+  </mat-card-content>
+</mat-card>
+
+<section>
+  <h2>Other income</h2>
+  <p class="muted">Employment, rental income, savings interest, dividends and pensions you receive.</p>
+
+  @for (group of incomeByType(); track group.type.type) {
+    <h3>{{ group.type.name }}</h3>
+    <ul class="entries">
+      @for (income of group.items; track income.otherIncomeId) {
+        <li>
+          <span>{{ income.description ?? group.type.name }}</span>
+          <span class="num">
+            {{ income.grossAmount | currency }}
+            @if (income.taxDeducted > 0) {
+              <span class="muted">({{ income.taxDeducted | currency }} tax deducted)</span>
+            }
+          </span>
+          <button mat-button type="button" (click)="deleteIncome(income)">Remove</button>
+        </li>
+      }
+    </ul>
+  }
+
+  <form [formGroup]="incomeForm" (ngSubmit)="addIncome()" class="entry-form" novalidate>
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="type">
+        @for (type of incomeTypes(); track type.type) {
+          <mat-option [value]="type.type">{{ type.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" placeholder="e.g. employer name" />
+      <mat-error>{{ incomeForm.controls.description | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Gross amount</mat-label>
+      <span matTextPrefix>£&nbsp;</span>
+      <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="grossAmount" />
+      <mat-error>{{ incomeForm.controls.grossAmount | fieldError }}</mat-error>
+    </mat-form-field>
+    @if (typeInfo()?.allowsTaxDeducted) {
+      <mat-form-field>
+        <mat-label>Tax deducted</mat-label>
+        <span matTextPrefix>£&nbsp;</span>
+        <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="taxDeducted" />
+        <mat-hint>From your P60 or pension statement</mat-hint>
+        <mat-error>{{ incomeForm.controls.taxDeducted | fieldError }}</mat-error>
+      </mat-form-field>
+    }
+    @if (typeInfo()?.allowsStudentLoanDeducted) {
+      <mat-form-field>
+        <mat-label>Student loan deducted</mat-label>
+        <span matTextPrefix>£&nbsp;</span>
+        <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="studentLoanDeducted" />
+        <mat-error>{{ incomeForm.controls.studentLoanDeducted | fieldError }}</mat-error>
+      </mat-form-field>
+    }
+    <button mat-stroked-button type="submit">Add income</button>
+  </form>
+  @if (incomeError()) {
+    <p class="form-error" role="alert">{{ incomeError() }}</p>
+  }
+</section>
+
+<section>
+  <h2>Pension contributions</h2>
+  <p class="muted">
+    Personal and SIPP contributions where your provider claims basic rate relief. Enter what you paid; workplace
+    pensions taken from your salary are already reflected in your P60.
+  </p>
+
+  @if (pensions().length) {
+    <ul class="entries">
+      @for (pension of pensions(); track pension.pensionContributionId) {
+        <li>
+          <span>{{ pension.providerName ?? 'Pension' }}</span>
+          <span class="num">{{ pension.netAmountPaid | currency }}</span>
+          <button mat-button type="button" (click)="deletePension(pension)">Remove</button>
+        </li>
+      }
+      <li class="total"><span>Total paid</span><span class="num">{{ pensionTotal() | currency }}</span><span></span></li>
+    </ul>
+  }
+
+  <form [formGroup]="pensionForm" (ngSubmit)="addPension()" class="entry-form" novalidate>
+    <mat-form-field>
+      <mat-label>Provider</mat-label>
+      <input matInput formControlName="providerName" />
+      <mat-error>{{ pensionForm.controls.providerName | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Amount you paid</mat-label>
+      <span matTextPrefix>£&nbsp;</span>
+      <input matInput type="number" inputmode="decimal" min="0" step="0.01" formControlName="netAmountPaid" />
+      <mat-error>{{ pensionForm.controls.netAmountPaid | fieldError }}</mat-error>
+    </mat-form-field>
+    <button mat-stroked-button type="submit">Add contribution</button>
+  </form>
+  @if (pensionError()) {
+    <p class="form-error" role="alert">{{ pensionError() }}</p>
+  }
+</section>

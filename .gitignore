@@ -24,3 +24,10 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# .NET build output and IDE files
+bin/
+obj/
+.vs/
+*.user
+TestResults/
