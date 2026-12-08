@@ -1,6 +1,12 @@
-<header #header class="app-header">
+<!-- Soft colour glows behind everything; they drift at different speeds as the page scrolls. -->
+<div class="ambient" appScrollProgress aria-hidden="true"></div>
+
+<header #header class="app-header" [class.scrolled]="scroll.scrolled()" [class.menu-open]="menuOpen()">
   <mat-toolbar class="toolbar">
-    <a class="brand" routerLink="/">Self-employed tax</a>
+    <a class="brand" routerLink="/">
+      <span class="brand-mark" aria-hidden="true">£</span>
+      <span>Self-employed tax</span>
+    </a>
 
     <nav class="wide-only links" aria-label="Main">
       @if (auth.isAuthenticated()) {
@@ -54,8 +60,24 @@
       }
     </nav>
   </div>
+
+  <!-- Reading progress; only shown when the page is longer than the screen. -->
+  <div class="scroll-progress" [class.visible]="scroll.scrollable()" appScrollProgress aria-hidden="true"></div>
 </header>
 
 <main class="content">
   <router-outlet />
 </main>
+
+<button
+  class="back-to-top"
+  type="button"
+  appScrollProgress
+  [class.visible]="scroll.pastFirstScreen()"
+  [inert]="!scroll.pastFirstScreen()"
+  aria-label="Back to top"
+  (click)="scroll.scrollToTop()">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</button>

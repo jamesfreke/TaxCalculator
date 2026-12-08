@@ -1,20 +1,18 @@
 @let c = calculation();
 
 <section class="headline">
-  <mat-card appearance="outlined" class="due">
-    <mat-card-content>
-      <div class="label">{{ isRefund() ? 'Repayment due to you' : 'Amount to pay' }} for {{ c.taxYearLabel }}</div>
-      <div class="value" data-testid="amount-due">{{ (isRefund() ? -c.amountDue : c.amountDue) | currency }}</div>
-      @if (c.paymentOnAccount > 0) {
-        <div class="hint">
-          Plus two payments on account of {{ c.paymentOnAccount | currency }} towards next year
-          (31 January and 31 July).
-        </div>
-      }
-    </mat-card-content>
-  </mat-card>
+  <div class="due" appReveal>
+    <div class="label">{{ isRefund() ? 'Repayment due to you' : 'Amount to pay' }} for {{ c.taxYearLabel }}</div>
+    <div class="value" data-testid="amount-due">{{ (isRefund() ? -c.amountDue : c.amountDue) | currency }}</div>
+    @if (c.paymentOnAccount > 0) {
+      <div class="hint">
+        Plus two payments on account of {{ c.paymentOnAccount | currency }} towards next year
+        (31 January and 31 July).
+      </div>
+    }
+  </div>
 
-  <dl class="figures">
+  <dl class="figures panel" appReveal revealDelay="80">
     <div><dt>Total income</dt><dd>{{ c.totalIncome | currency }}</dd></div>
     <div><dt>Personal allowance</dt><dd>{{ c.personalAllowance | currency }}</dd></div>
     <div><dt>Taxable income</dt><dd>{{ c.taxableIncome | currency }}</dd></div>
@@ -30,15 +28,47 @@
   </dl>
 </section>
 
+@if (split().length) {
+  <section class="split panel" appReveal>
+    <h3 id="split-title">Where your income goes</h3>
+    <div class="split-bar" role="group" aria-labelledby="split-title">
+      @for (part of split(); track part.key) {
+        <div
+          class="segment"
+          [class]="part.key"
+          [style.flex-grow]="part.share"
+          role="img"
+          tabindex="0"
+          [attr.aria-label]="part.label + ': ' + (part.amount | currency) + ', ' + (part.share | percent)"
+          [attr.data-tip]="part.label + ' · ' + (part.amount | currency) + ' · ' + (part.share | percent)">
+          <!-- Only printed where the block is wide enough to hold it; the legend and tooltip cover the rest. -->
+          @if (part.share >= 0.12) {
+            <span aria-hidden="true">{{ part.share | percent }}</span>
+          }
+        </div>
+      }
+    </div>
+    <ul class="legend">
+      @for (part of split(); track part.key) {
+        <li>
+          <span class="swatch" [class]="part.key" aria-hidden="true"></span>
+          <span class="name">{{ part.label }}</span>
+          <span class="amount">{{ part.amount | currency }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
 @if (c.warnings.length) {
-  <ul class="warnings" aria-label="Things to be aware of">
+  <ul class="warnings" aria-label="Things to be aware of" appReveal>
     @for (warning of c.warnings; track warning.code) {
       <li>{{ warning.message }}</li>
     }
   </ul>
 }
 
-<section class="profit">
+<section class="profit panel" appReveal>
   <h3>Self-employment profit</h3>
   <dl class="figures">
     <div><dt>Income received</dt><dd>{{ c.tradingIncome | currency }}</dd></div>
@@ -54,7 +84,7 @@
 </section>
 
 @for (section of sections(); track section.title) {
-  <section class="breakdown">
+  <section class="breakdown panel" appReveal>
     <h3>{{ section.title }}</h3>
     <table>
       <thead>

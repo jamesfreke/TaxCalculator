@@ -44,8 +44,9 @@ export function safeReturnUrl(url: string | undefined): string {
     </mat-card>
   `,
   styles: `
-    .auth-card { max-width: 440px; margin: 32px auto; }
-    .full-width { width: 100%; }
+    .auth-card { max-width: 440px; margin: 8px auto; }
+    @media (min-width: 768px) { .auth-card { margin-top: 48px; } }
+    .full-width { width: 100%; margin-bottom: 12px; }
   `,
 })
 export class Login {

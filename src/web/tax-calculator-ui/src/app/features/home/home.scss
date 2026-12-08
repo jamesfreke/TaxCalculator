@@ -1,0 +1,164 @@
+.hero {
+  padding: 24px 0 32px;
+
+  @media (min-width: 768px) {
+    padding: 56px 0 48px;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0 0 16px;
+    font: var(--mat-sys-display-small);
+    font-size: clamp(2.125rem, 9vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+}
+
+.eyebrow {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 4%);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.lede {
+  max-width: 44rem;
+  margin: 0 auto 24px;
+  font: var(--mat-sys-body-large);
+  text-wrap: pretty;
+
+  @media (min-width: 768px) {
+    font: var(--mat-sys-title-medium);
+    font-weight: 400;
+  }
+}
+
+// Full-width, stacked buttons on phones; side by side once there is room.
+.hero-actions,
+.account-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  @media (min-width: 480px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  @media (min-width: 768px) {
+    justify-content: center;
+  }
+
+  a,
+  button {
+    min-height: 48px;
+    padding-inline: 24px;
+  }
+}
+
+.covered,
+.account {
+  margin-top: 56px;
+
+  @media (min-width: 768px) {
+    margin-top: 96px;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    font: var(--mat-sys-headline-small);
+    letter-spacing: -0.01em;
+
+    @media (min-width: 768px) {
+      font: var(--mat-sys-headline-medium);
+    }
+  }
+}
+
+.cards,
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 600px) {
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cards {
+  @media (min-width: 1000px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.steps {
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// The card sits inside the list item that is revealed, so its hover transition and the reveal
+// transition never compete for the same element.
+.card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--tc-radius);
+  background: var(--tc-card-gradient), var(--mat-sys-surface-container-low);
+
+  h3 {
+    margin: 0 0 8px;
+    font: var(--mat-sys-title-medium);
+  }
+
+  p {
+    margin: 0;
+    font: var(--mat-sys-body-medium);
+  }
+
+  @media (hover: hover) {
+    transition:
+      border-color 200ms ease,
+      translate 200ms ease;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--tc-accent-violet) 55%, transparent);
+      translate: 0 -3px;
+    }
+  }
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--tc-accent-gradient);
+  color: #0b0d1c;
+  font-weight: 700;
+}
+
+.account-cta {
+  margin-top: 24px;
+  justify-content: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

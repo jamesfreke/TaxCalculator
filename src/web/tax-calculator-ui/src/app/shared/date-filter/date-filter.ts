@@ -17,8 +17,17 @@ import { DateFilterValue, DatePreset } from './date-filter-state';
   imports: [ReactiveFormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatSelectModule, FieldErrorPipe],
   templateUrl: './date-filter.html',
   styles: `
-    :host { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-    .custom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    /* One control per row on phones, with the range buttons sharing the full width. */
+    :host { display: grid; gap: 12px; }
+    mat-button-toggle-group { display: flex; }
+    mat-button-toggle { flex: 1; }
+    .custom { display: grid; gap: 12px; }
+
+    @media (min-width: 768px) {
+      :host { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+      mat-button-toggle { flex: none; }
+      .custom { display: flex; flex-wrap: wrap; align-items: center; }
+    }
   `,
 })
 export class DateFilter {

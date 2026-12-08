@@ -1,38 +1,175 @@
 @use '@angular/material' as mat;
 
+// Dark only. Layout is written for phones first; min-width queries add to it for wider screens.
+:root {
+  --tc-bg: #080a11;
+  --tc-accent-violet: #8f8cff;
+  --tc-accent-mint: #3fe0b6;
+  --tc-accent-gradient: linear-gradient(135deg, var(--tc-accent-violet), var(--tc-accent-mint));
+  --tc-card-gradient: linear-gradient(160deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 1.5%));
+  --tc-radius: 18px;
+  --tc-gutter: 16px;
+  // Widest the header and page content grow to, gutters included.
+  --tc-page-width: calc(1100px + 2 * var(--tc-gutter));
+  // The header is sticky, so anything scrolled into view has to clear it.
+  --tc-header-height: 64px;
+}
+
 html {
-  color-scheme: light dark;
+  color-scheme: dark;
+  scroll-padding-top: calc(var(--tc-header-height) + 16px);
+  -webkit-text-size-adjust: 100%;
 
   @include mat.theme((
     color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$orange-palette,
+      primary: mat.$violet-palette,
+      tertiary: mat.$spring-green-palette,
+      theme-type: dark,
     ),
-    typography: Roboto,
+    typography: (
+      plain-family: 'Inter, Roboto, sans-serif',
+      brand-family: "'Space Grotesk', Inter, sans-serif",
+      bold-weight: 700,
+      medium-weight: 500,
+      regular-weight: 400,
+    ),
     density: 0,
   ));
+
+  @include mat.theme-overrides((
+    background: #080a11,
+    surface: #0c0f18,
+    surface-dim: #080a11,
+    surface-bright: #2a3145,
+    surface-container-lowest: #06080d,
+    surface-container-low: #10141f,
+    surface-container: #141927,
+    surface-container-high: #1a2031,
+    surface-container-highest: #21283b,
+    on-surface: #e8ebf4,
+    on-surface-variant: #a4adc4,
+    outline: #5d6780,
+    outline-variant: #262d40,
+    primary: #9f9cff,
+    on-primary: #0d0e2b,
+    primary-container: #2b2a72,
+    on-primary-container: #e1e0ff,
+    secondary-container: #232c47,
+    on-secondary-container: #d9e1ff,
+    tertiary: #3fe0b6,
+    on-tertiary: #00382a,
+    tertiary-container: #0d3a30,
+    on-tertiary-container: #a9f5de,
+  ));
+
+  @include mat.toolbar-overrides((container-background-color: transparent));
+  @include mat.table-overrides((background-color: transparent));
+  @include mat.paginator-overrides((container-background-color: transparent));
+}
+
+@media (min-width: 768px) {
+  :root {
+    --tc-gutter: 24px;
+  }
 }
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--mat-sys-surface);
+  background: var(--tc-bg);
   color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
+  font: var(--mat-sys-body-large);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
 h1 {
-  font: var(--mat-sys-headline-medium);
+  font: var(--mat-sys-headline-small);
+  letter-spacing: -0.01em;
   margin: 0 0 16px;
+
+  @media (min-width: 768px) {
+    font: var(--mat-sys-headline-medium);
+  }
 }
 
 h2 {
   font: var(--mat-sys-title-large);
-  margin: 24px 0 12px;
+  margin: 32px 0 12px;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+::selection {
+  background: rgb(143 140 255 / 35%);
+}
+
+.gradient-text {
+  background: var(--tc-accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+// Material surfaces, restyled to sit on the dark background.
+.mat-mdc-card.mat-mdc-card-outlined {
+  background: var(--tc-card-gradient), var(--mat-sys-surface-container-low);
+  border-color: var(--mat-sys-outline-variant);
+  border-radius: var(--tc-radius);
+}
+
+// Doubled class so this wins over Material's own card padding whichever loads last.
+.mat-mdc-card-content.mat-mdc-card-content {
+  padding: 16px;
+
+  &:first-child {
+    padding-top: 16px;
+  }
+
+  &:last-child {
+    padding-bottom: 16px;
+  }
+
+  @media (min-width: 768px) {
+    padding: 24px;
+
+    &:first-child {
+      padding-top: 24px;
+    }
+
+    &:last-child {
+      padding-bottom: 24px;
+    }
+  }
+}
+
+.mat-mdc-button-base.mat-mdc-button-base {
+  border-radius: 12px;
+}
+
+.mat-mdc-unelevated-button:not(:disabled) {
+  background-image: var(--tc-accent-gradient);
+  color: #0b0d1c;
+  font-weight: 600;
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
+
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 }
 
 // Shared layout helpers used across feature pages.
@@ -51,7 +188,7 @@ h2 {
 
 .form-grid {
   display: grid;
-  gap: 4px 16px;
+  gap: 12px 16px;
   grid-template-columns: minmax(0, 1fr);
 
   @media (min-width: 640px) {
@@ -63,10 +200,17 @@ h2 {
   }
 }
 
+// Buttons stack full-width on phones so the main action is easy to hit with a thumb.
 .form-actions {
   display: flex;
+  flex-direction: column;
   gap: 8px;
   margin-top: 16px;
+
+  @media (min-width: 480px) {
+    flex-direction: row;
+    align-items: center;
+  }
 }
 
 .form-error {
@@ -78,11 +222,159 @@ h2 {
   color: var(--mat-sys-on-surface-variant);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+// Filters above a list: one per row on phones, in a line on wider screens.
+.filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  @media (min-width: 768px) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+}
+
+.below-tablet {
+  @media (min-width: 768px) {
+    display: none !important;
+  }
+}
+
+.tablet-up {
+  @media (max-width: 767px) {
+    display: none !important;
+  }
+}
+
+// Tables are a panel of rows on wider screens. On phones each row becomes its own card, with the
+// column name (from data-label) beside each value, so nothing needs sideways scrolling.
+.table-scroll {
+  table {
+    width: 100%;
+  }
+
+  // Material sets its own alignment on cells, so .num needs the extra weight here.
+  td.num,
+  th.num {
+    text-align: right;
+  }
+
+  th.num .mat-sort-header-container {
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 767px) {
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr.mat-mdc-row {
+      height: auto;
+      margin-bottom: 12px;
+      padding: 8px 16px;
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--tc-radius);
+      background: var(--tc-card-gradient), var(--mat-sys-surface-container-low);
+    }
+
+    td.mat-mdc-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 36px;
+      padding: 4px 0;
+      border: 0;
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        flex: none;
+        color: var(--mat-sys-on-surface-variant);
+        font: var(--mat-sys-label-large);
+        text-align: left;
+      }
+
+      // The actions cell has no label; its buttons sit at the end of the card.
+      &:not([data-label]) {
+        justify-content: flex-end;
+        margin: 4px -8px 0;
+        padding-top: 4px;
+        border-top: 1px solid var(--mat-sys-outline-variant);
+
+        &::before {
+          content: none;
+        }
+      }
+    }
+
+    .mat-mdc-no-data-row,
+    tr.mat-row {
+      padding: 16px 0;
+
+      td {
+        text-align: left;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
+    overflow-x: auto;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--tc-radius);
+    background: var(--tc-card-gradient), var(--mat-sys-surface-container-low);
+
+    tr.mat-mdc-row:hover {
+      background: rgb(255 255 255 / 3%);
+    }
+
+    tr.mat-mdc-row:last-child td {
+      border-bottom: 0;
+    }
+  }
+}
+
+// Scroll reveal: the appReveal directive adds .reveal, then .revealed once the element scrolls into
+// view. Without the directive (or with reduced motion) content is simply visible.
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: opacity, transform;
+
+  // The transition is only on the way in, so hiding the element first is instant.
+  &.revealed {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

@@ -12,7 +12,7 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 import { errorMessage } from '../../core/api/api-error';
-import { Expense, ExpenseSortField, PagedResult } from '../../core/api/models';
+import { Expense, ExpenseSortField, PagedResult, SortDirection } from '../../core/api/models';
 import { ExpenseApi, ReferenceDataApi } from '../../core/api/record-apis';
 import { DateFilter } from '../../shared/date-filter/date-filter';
 import { DateFilterValue } from '../../shared/date-filter/date-filter-state';
@@ -37,10 +37,8 @@ import { ExpenseListState, expenseStateFromParams, expenseStateToParams, toExpen
   ],
   templateUrl: './expense-list.html',
   styles: `
-    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
     .summary { margin: 8px 0; }
     .not-allowable { color: var(--mat-sys-error); }
-    table { width: 100%; }
   `,
 })
 export class ExpenseList {
@@ -53,6 +51,16 @@ export class ExpenseList {
 
   protected readonly columns = ['expenseDate', 'category', 'supplier', 'amount', 'allowable', 'actions'];
   protected readonly pageSizes = PAGE_SIZES;
+  protected readonly sortOptions = [
+    { value: 'expenseDate:desc', label: 'Newest first' },
+    { value: 'expenseDate:asc', label: 'Oldest first' },
+    { value: 'amount:desc', label: 'Largest first' },
+    { value: 'amount:asc', label: 'Smallest first' },
+    { value: 'category:asc', label: 'Category A to Z' },
+    { value: 'category:desc', label: 'Category Z to A' },
+    { value: 'supplier:asc', label: 'Supplier A to Z' },
+    { value: 'supplier:desc', label: 'Supplier Z to A' },
+  ];
   protected readonly taxYears = toSignal(this.referenceData.taxYears$, { initialValue: [] });
   protected readonly categories = toSignal(this.referenceData.expenseCategories$, { initialValue: [] });
 
@@ -94,6 +102,12 @@ export class ExpenseList {
       sortDirection: sort.direction || 'desc',
       page: 1,
     });
+  }
+
+  /** From the phone-sized sort list, whose values are "field:direction". */
+  protected sortFromOption(option: string): void {
+    const [sortBy, sortDirection] = option.split(':') as [ExpenseSortField, SortDirection];
+    this.update({ sortBy, sortDirection, page: 1 });
   }
 
   protected changePage(event: PageEvent): void {

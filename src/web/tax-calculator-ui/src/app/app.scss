@@ -1,24 +1,97 @@
 // Below this width the toolbar links collapse into the menu button.
 $collapse-below: 960px;
 
+// Two soft glows behind the page. --scroll-progress (0 to 1) moves them at different speeds.
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  &::before {
+    top: -30vmax;
+    left: -25vmax;
+    width: 80vmax;
+    height: 80vmax;
+    background: radial-gradient(closest-side, rgb(143 140 255 / 22%), transparent);
+    transform: translate3d(0, calc(var(--scroll-progress, 0) * 18vh), 0);
+  }
+
+  &::after {
+    top: 20vh;
+    right: -35vmax;
+    width: 75vmax;
+    height: 75vmax;
+    background: radial-gradient(closest-side, rgb(63 224 182 / 13%), transparent);
+    transform: translate3d(0, calc(var(--scroll-progress, 0) * -30vh), 0);
+  }
+}
+
+// Clear at the top of the page; turns to frosted glass once content scrolls underneath.
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--mat-sys-surface);
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+
+  &.scrolled,
+  &.menu-open {
+    background: rgb(8 10 17 / 78%);
+    border-bottom-color: var(--mat-sys-outline-variant);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  &.scrolled {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  }
 }
 
 .toolbar {
   gap: 4px;
+  box-sizing: border-box;
+  max-width: var(--tc-page-width);
+  height: var(--tc-header-height);
+  margin: 0 auto;
+  padding: 0 max(var(--tc-gutter), env(safe-area-inset-right)) 0 max(var(--tc-gutter), env(safe-area-inset-left));
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: inherit;
   text-decoration: none;
-  font: var(--mat-sys-title-large);
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin-right: 16px;
   white-space: nowrap;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tc-accent-gradient);
+  color: #0b0d1c;
+  font-weight: 700;
 }
 
 .links,
@@ -40,18 +113,22 @@ $collapse-below: 960px;
 .menu-toggle {
   display: none;
   position: relative;
+  flex: none;
   width: 48px;
   height: 48px;
-  margin-right: -8px;
+  margin-right: -12px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover {
-    background: color-mix(in srgb, currentColor 8%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
   }
 
   &:focus-visible {
@@ -128,7 +205,7 @@ $collapse-below: 960px;
 
 .menu-item {
   display: block;
-  padding: 12px 16px;
+  padding: 14px max(var(--tc-gutter), env(safe-area-inset-right)) 14px max(var(--tc-gutter), env(safe-area-inset-left));
   border: 0;
   background: none;
   color: inherit;
@@ -137,13 +214,39 @@ $collapse-below: 960px;
   text-decoration: none;
   cursor: pointer;
 
-  &:hover {
-    background: color-mix(in srgb, currentColor 8%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
   }
 
   &:focus-visible {
     outline: 2px solid var(--mat-sys-primary);
     outline-offset: -2px;
+  }
+
+  // The page the reader is on.
+  &.active {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+// A thin bar along the bottom of the header that fills as the page is read.
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--tc-accent-gradient);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left;
+  opacity: 0;
+  transition: opacity 200ms ease;
+
+  &.visible {
+    opacity: 1;
   }
 }
 
@@ -161,15 +264,72 @@ $collapse-below: 960px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .menu-toggle .bar,
-  .mobile-menu {
-    transition: none;
+.content {
+  box-sizing: border-box;
+  max-width: var(--tc-page-width);
+  margin: 0 auto;
+  padding: 16px max(var(--tc-gutter), env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom))
+    max(var(--tc-gutter), env(safe-area-inset-left));
+
+  @media (min-width: 768px) {
+    padding-top: 32px;
   }
 }
 
-.content {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 16px 64px;
+// Appears once the reader is a screen down. The ring around it fills with the scroll progress.
+.back-to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--mat-sys-surface-container-high) calc(100% - 3px), transparent calc(100% - 2px)),
+    conic-gradient(var(--tc-accent-mint) calc(var(--scroll-progress, 0) * 360deg), var(--mat-sys-outline-variant) 0);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  color: var(--mat-sys-on-surface);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    &.visible:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient::before,
+  .ambient::after {
+    transform: none;
+  }
+
+  .app-header,
+  .menu-toggle .bar,
+  .mobile-menu,
+  .scroll-progress,
+  .back-to-top {
+    transition: none;
+  }
 }

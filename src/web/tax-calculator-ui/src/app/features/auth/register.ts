@@ -30,7 +30,8 @@ import { MIN_PASSWORD_LENGTH } from '../../shared/validators';
   ],
   templateUrl: './register.html',
   styles: `
-    .auth-card { max-width: 560px; margin: 32px auto; }
+    .auth-card { max-width: 560px; margin: 8px auto; }
+    @media (min-width: 768px) { .auth-card { margin-top: 48px; } }
     .stacked { display: flex; flex-direction: column; }
     .group-label { display: block; margin: 8px 0 4px; color: var(--mat-sys-on-surface-variant); }
     fieldset { border: 0; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 0 8px; }

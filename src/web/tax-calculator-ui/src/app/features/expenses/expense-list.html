@@ -18,7 +18,17 @@
     </mat-select>
   </mat-form-field>
 
-  <button mat-stroked-button type="button" (click)="largestFirst()">Largest first</button>
+  <!-- Column headers are hidden on phones, so sorting moves into this list there. -->
+  <mat-form-field class="below-tablet">
+    <mat-label>Sort by</mat-label>
+    <mat-select [value]="current.sortBy + ':' + current.sortDirection" (selectionChange)="sortFromOption($event.value)">
+      @for (option of sortOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-stroked-button type="button" class="tablet-up" (click)="largestFirst()">Largest first</button>
 </div>
 
 @if (loading()) {
@@ -41,11 +51,11 @@
       (matSortChange)="sort($event)">
       <ng-container matColumnDef="expenseDate">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
-        <td mat-cell *matCellDef="let expense">{{ expense.expenseDate | date: 'd MMM y' }}</td>
+        <td mat-cell *matCellDef="let expense" data-label="Date">{{ expense.expenseDate | date: 'd MMM y' }}</td>
       </ng-container>
       <ng-container matColumnDef="category">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
-        <td mat-cell *matCellDef="let expense">
+        <td mat-cell *matCellDef="let expense" data-label="Category">
           {{ expense.categoryName }}
           @if (!expense.isAllowable) {
             <span class="not-allowable">(not allowable)</span>
@@ -54,15 +64,15 @@
       </ng-container>
       <ng-container matColumnDef="supplier">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Supplier</th>
-        <td mat-cell *matCellDef="let expense">{{ expense.supplier ?? '—' }}</td>
+        <td mat-cell *matCellDef="let expense" data-label="Supplier">{{ expense.supplier ?? '—' }}</td>
       </ng-container>
       <ng-container matColumnDef="amount">
         <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">Amount</th>
-        <td mat-cell *matCellDef="let expense" class="num">{{ expense.amount | currency }}</td>
+        <td mat-cell *matCellDef="let expense" class="num" data-label="Amount">{{ expense.amount | currency }}</td>
       </ng-container>
       <ng-container matColumnDef="allowable">
         <th mat-header-cell *matHeaderCellDef class="num">Allowable</th>
-        <td mat-cell *matCellDef="let expense" class="num">
+        <td mat-cell *matCellDef="let expense" class="num" data-label="Allowable">
           {{ (expense.isAllowable ? expense.allowableAmount : 0) | currency }}
         </td>
       </ng-container>

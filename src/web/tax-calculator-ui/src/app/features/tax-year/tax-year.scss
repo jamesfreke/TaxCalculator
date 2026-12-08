@@ -1,14 +1,49 @@
 .year-select {
-  min-width: 160px;
+  width: 100%;
+
+  @media (min-width: 480px) {
+    width: auto;
+    min-width: 160px;
+  }
 }
 
 .calculate {
   margin-bottom: 8px;
+
+  p {
+    margin-top: 0;
+  }
+
+  button {
+    width: 100%;
+    min-height: 48px;
+
+    @media (min-width: 480px) {
+      width: auto;
+    }
+  }
+}
+
+.block {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--tc-radius);
+  background: var(--tc-card-gradient), var(--mat-sys-surface-container-low);
+
+  @media (min-width: 768px) {
+    padding: 24px;
+  }
+
+  h2 {
+    margin-top: 0;
+  }
 }
 
 h3 {
   font: var(--mat-sys-title-small);
   margin: 16px 0 4px;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .entries {
@@ -16,31 +51,63 @@ h3 {
   padding: 0;
   margin: 0 0 16px;
 
+  // On phones the description takes the first line, with the amount and Remove underneath.
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    padding: 4px 0;
+    gap: 0 12px;
+    padding: 8px 0;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    > :first-child {
+      grid-column: 1 / -1;
+    }
+
+    .num {
+      text-align: left;
+    }
+
+    @media (min-width: 600px) {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      padding: 4px 0;
+
+      > :first-child {
+        grid-column: auto;
+      }
+
+      .num {
+        text-align: right;
+      }
+    }
   }
 
-  .total {
+  li.total {
+    padding: 12px 0;
     font-weight: 600;
+
+    > :first-child {
+      grid-column: auto;
+    }
+
+    .num {
+      text-align: right;
+    }
   }
 }
 
 .entry-form {
   display: grid;
-  gap: 4px 12px;
+  gap: 12px;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 
   @media (min-width: 768px) {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
 
   button {
+    min-height: 48px;
     margin-top: 8px;
   }
 }

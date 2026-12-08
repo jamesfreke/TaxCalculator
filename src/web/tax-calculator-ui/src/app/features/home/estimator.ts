@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,6 +23,7 @@ import { CalculationApi, ReferenceDataApi } from '../../core/api/record-apis';
 import { AuthStore } from '../../core/auth/auth-store';
 import { CalculationResult } from '../../shared/calculation-result/calculation-result';
 import { FieldErrorPipe } from '../../shared/field-error';
+import { prefersReducedMotion } from '../../shared/scroll/page-scroll';
 import { money, notGreaterThan } from '../../shared/validators';
 
 type OtherIncomeRow = FormGroup<{
@@ -53,6 +55,9 @@ export class Estimator {
   private readonly fb = inject(FormBuilder);
   private readonly calculationApi = inject(CalculationApi);
   private readonly referenceData = inject(ReferenceDataApi);
+  private readonly injector = inject(Injector);
+  private readonly view = inject(DOCUMENT).defaultView;
+  private readonly resultSection = viewChild<ElementRef<HTMLElement>>('resultSection');
 
   protected readonly regions = TAX_REGIONS;
   protected readonly taxYears = toSignal(this.referenceData.taxYears$, { initialValue: [] });
@@ -158,11 +163,20 @@ export class Estimator {
       next: (result) => {
         this.result.set(result);
         this.loading.set(false);
+        // The result renders below the form, which on a phone is well off screen.
+        afterNextRender(() => this.showResult(), { injector: this.injector });
       },
       error: (error: unknown) => {
         this.formError.set(applyServerErrors(this.form, error));
         this.loading.set(false);
       },
+    });
+  }
+
+  private showResult(): void {
+    this.resultSection()?.nativeElement.scrollIntoView?.({
+      behavior: prefersReducedMotion(this.view) ? 'auto' : 'smooth',
+      block: 'start',
     });
   }
 }

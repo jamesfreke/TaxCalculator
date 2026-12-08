@@ -12,7 +12,7 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 import { errorMessage } from '../../core/api/api-error';
-import { Invoice, InvoiceSortField, PagedResult } from '../../core/api/models';
+import { Invoice, InvoiceSortField, PagedResult, SortDirection } from '../../core/api/models';
 import { InvoiceApi, ReferenceDataApi } from '../../core/api/record-apis';
 import { DateFilter } from '../../shared/date-filter/date-filter';
 import { DateFilterValue } from '../../shared/date-filter/date-filter-state';
@@ -36,9 +36,7 @@ import { InvoiceListState, invoiceStateFromParams, invoiceStateToParams, PAGE_SI
   ],
   templateUrl: './invoice-list.html',
   styles: `
-    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
     .summary { margin: 8px 0; }
-    table { width: 100%; }
   `,
 })
 export class InvoiceList {
@@ -50,6 +48,18 @@ export class InvoiceList {
 
   protected readonly columns = ['invoiceNumber', 'client', 'invoiceDate', 'paidDate', 'amount', 'actions'];
   protected readonly pageSizes = PAGE_SIZES;
+  protected readonly sortOptions = [
+    { value: 'invoiceDate:desc', label: 'Newest first' },
+    { value: 'invoiceDate:asc', label: 'Oldest first' },
+    { value: 'amount:desc', label: 'Largest first' },
+    { value: 'amount:asc', label: 'Smallest first' },
+    { value: 'paidDate:desc', label: 'Most recently paid' },
+    { value: 'paidDate:asc', label: 'Earliest paid' },
+    { value: 'client:asc', label: 'Client A to Z' },
+    { value: 'client:desc', label: 'Client Z to A' },
+    { value: 'invoiceNumber:asc', label: 'Number, low to high' },
+    { value: 'invoiceNumber:desc', label: 'Number, high to low' },
+  ];
   protected readonly taxYears = toSignal(inject(ReferenceDataApi).taxYears$, { initialValue: [] });
 
   private readonly state$ = this.route.queryParamMap.pipe(map(invoiceStateFromParams));
@@ -90,6 +100,12 @@ export class InvoiceList {
       sortDirection: sort.direction || 'desc',
       page: 1,
     });
+  }
+
+  /** From the phone-sized sort list, whose values are "field:direction". */
+  protected sortFromOption(option: string): void {
+    const [sortBy, sortDirection] = option.split(':') as [InvoiceSortField, SortDirection];
+    this.update({ sortBy, sortDirection, page: 1 });
   }
 
   protected changePage(event: PageEvent): void {

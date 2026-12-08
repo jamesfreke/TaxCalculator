@@ -13,6 +13,7 @@ import { applyServerErrors, errorMessage } from '../../core/api/api-error';
 import { OtherIncome, OtherIncomeType, PensionContribution } from '../../core/api/models';
 import { CalculationApi, OtherIncomeApi, PensionApi, ReferenceDataApi } from '../../core/api/record-apis';
 import { FieldErrorPipe } from '../../shared/field-error';
+import { Reveal } from '../../shared/scroll/reveal';
 import { money, notGreaterThan } from '../../shared/validators';
 
 /** Everything for one tax year besides invoices and expenses: other income, pensions, and running the calculation. */
@@ -28,6 +29,7 @@ import { money, notGreaterThan } from '../../shared/validators';
     MatSelectModule,
     MatSnackBarModule,
     FieldErrorPipe,
+    Reveal,
   ],
   templateUrl: './tax-year.html',
   styleUrl: './tax-year.scss',

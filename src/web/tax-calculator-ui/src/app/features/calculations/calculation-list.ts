@@ -20,23 +20,23 @@ import { CalculationApi } from '../../core/api/record-apis';
       <table mat-table [dataSource]="calculations() ?? []">
         <ng-container matColumnDef="calculatedAt">
           <th mat-header-cell *matHeaderCellDef>Calculated</th>
-          <td mat-cell *matCellDef="let c">{{ c.calculatedAt | date: 'd MMM y, HH:mm' }}</td>
+          <td mat-cell *matCellDef="let c" data-label="Calculated">{{ c.calculatedAt | date: 'd MMM y, HH:mm' }}</td>
         </ng-container>
         <ng-container matColumnDef="taxYear">
           <th mat-header-cell *matHeaderCellDef>Tax year</th>
-          <td mat-cell *matCellDef="let c">{{ c.taxYearLabel }}</td>
+          <td mat-cell *matCellDef="let c" data-label="Tax year">{{ c.taxYearLabel }}</td>
         </ng-container>
         <ng-container matColumnDef="totalIncome">
           <th mat-header-cell *matHeaderCellDef class="num">Income</th>
-          <td mat-cell *matCellDef="let c" class="num">{{ c.totalIncome | currency }}</td>
+          <td mat-cell *matCellDef="let c" class="num" data-label="Income">{{ c.totalIncome | currency }}</td>
         </ng-container>
         <ng-container matColumnDef="totalLiability">
           <th mat-header-cell *matHeaderCellDef class="num">Tax bill</th>
-          <td mat-cell *matCellDef="let c" class="num">{{ c.totalLiability | currency }}</td>
+          <td mat-cell *matCellDef="let c" class="num" data-label="Tax bill">{{ c.totalLiability | currency }}</td>
         </ng-container>
         <ng-container matColumnDef="amountDue">
           <th mat-header-cell *matHeaderCellDef class="num">To pay</th>
-          <td mat-cell *matCellDef="let c" class="num">{{ c.amountDue | currency }}</td>
+          <td mat-cell *matCellDef="let c" class="num" data-label="To pay">{{ c.amountDue | currency }}</td>
         </ng-container>
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
@@ -50,7 +50,6 @@ import { CalculationApi } from '../../core/api/record-apis';
       </table>
     </div>
   `,
-  styles: `table { width: 100%; }`,
 })
 export class CalculationList {
   protected readonly columns = ['calculatedAt', 'taxYear', 'totalIncome', 'totalLiability', 'amountDue', 'actions'];

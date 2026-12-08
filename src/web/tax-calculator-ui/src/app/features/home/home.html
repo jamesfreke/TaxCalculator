@@ -1,0 +1,58 @@
+<section class="hero">
+  <p class="eyebrow" appReveal>Free estimator · nothing you enter is saved</p>
+  <h1 appReveal revealDelay="60">Estimate your self-employed <span class="gradient-text">tax bill</span></h1>
+  <p class="lede muted" appReveal revealDelay="120">
+    Income tax, Class 4 National Insurance and student loan repayments for England, Wales, Northern Ireland and
+    Scotland.
+  </p>
+  <div class="hero-actions" appReveal revealDelay="180">
+    <button mat-flat-button type="button" (click)="scrollToEstimator()">Start estimating</button>
+    @if (auth.isAuthenticated()) {
+      <a mat-stroked-button routerLink="/dashboard">Go to your dashboard</a>
+    } @else {
+      <a mat-stroked-button routerLink="/register">Create a free account</a>
+    }
+  </div>
+</section>
+
+<section #estimator class="estimator" aria-label="Tax estimator" appReveal revealDelay="240">
+  <app-estimator />
+</section>
+
+<section class="covered">
+  <h2 appReveal>What the estimate covers</h2>
+  <ul class="cards">
+    @for (item of covered; track item.title; let i = $index) {
+      <li appReveal [revealDelay]="i * 70">
+        <div class="card">
+          <h3>{{ item.title }}</h3>
+          <p class="muted">{{ item.text }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+</section>
+
+@if (!auth.isAuthenticated()) {
+  <section class="account">
+    <h2 appReveal>Go further with a free account</h2>
+    <p class="muted" appReveal>
+      The estimator works from totals you type in. With an account the figures come from your own records.
+    </p>
+    <ol class="steps">
+      @for (step of steps; track step.title; let i = $index) {
+        <li appReveal [revealDelay]="i * 70">
+          <div class="card">
+            <span class="step-number" aria-hidden="true">{{ i + 1 }}</span>
+            <h3>{{ step.title }}</h3>
+            <p class="muted">{{ step.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+    <div class="account-cta" appReveal>
+      <a mat-flat-button routerLink="/register">Create a free account</a>
+      <a mat-button routerLink="/login">I already have one</a>
+    </div>
+  </section>
+}

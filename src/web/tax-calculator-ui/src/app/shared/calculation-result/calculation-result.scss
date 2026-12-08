@@ -1,5 +1,23 @@
 :host {
   display: block;
+
+  // Chart colours for the income split, checked as a set for colour-blind separation on this surface.
+  --split-keep: #00a888;
+  --split-tax: #9887ef;
+  --split-ni: #e76624;
+  --split-loan: #338ced;
+}
+
+.panel {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--tc-radius);
+  background: var(--tc-card-gradient), var(--mat-sys-surface-container-low);
+
+  @media (min-width: 768px) {
+    padding: 24px;
+  }
 }
 
 .headline {
@@ -10,19 +28,42 @@
   @media (min-width: 768px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+
+  .panel {
+    margin-top: 0;
+  }
 }
 
-.due .label {
-  color: var(--mat-sys-on-surface-variant);
-}
+// The one figure the page leads with, framed by the accent gradient.
+.due {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--tc-radius);
+  background:
+    linear-gradient(160deg, #171b33, #0f1a22) padding-box,
+    var(--tc-accent-gradient) border-box;
+  box-shadow: 0 16px 48px rgb(143 140 255 / 12%);
 
-.due .value {
-  font: var(--mat-sys-display-small);
-  margin: 8px 0;
-}
+  @media (min-width: 768px) {
+    padding: 32px;
+  }
 
-.due .hint {
-  color: var(--mat-sys-on-surface-variant);
+  .label,
+  .hint {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .value {
+    margin: 8px 0;
+    font-size: clamp(2.5rem, 11vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .figures {
@@ -32,8 +73,12 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 6px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
   dt {
@@ -43,6 +88,7 @@
   dd {
     margin: 0;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .total {
@@ -54,10 +100,113 @@
   }
 }
 
+h3 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 12px;
+}
+
+// One bar for the whole income, split into what is kept and each deduction.
+.split-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  flex: 0 1 0;
+  min-width: 4px;
+  padding-left: 8px;
+  border-radius: 4px;
+  color: #fff;
+  font: var(--mat-sys-label-medium);
+  font-variant-numeric: tabular-nums;
+  outline-offset: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-on-surface);
+  }
+
+  // The name, amount and share of the part under the pointer or focus, centred over the bar so it
+  // can never run off the side of a phone screen.
+  &:hover::after,
+  &:focus-visible::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    z-index: 1;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 8px;
+    background: var(--mat-sys-surface-container-highest);
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-label-medium);
+    text-align: center;
+    pointer-events: none;
+  }
+}
+
+.keep {
+  background: var(--split-keep);
+}
+
+.tax {
+  background: var(--split-tax);
+}
+
+.ni {
+  background: var(--split-ni);
+}
+
+.loan {
+  background: var(--split-loan);
+}
+
+.legend {
+  display: grid;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .name {
+    flex: 1;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 .warnings {
-  margin: 16px 0;
+  margin: 16px 0 0;
   padding: 12px 16px 12px 32px;
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--mat-sys-tertiary) 35%, transparent);
+  border-radius: var(--tc-radius);
   background: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
 
@@ -66,29 +215,49 @@
   }
 }
 
-h3 {
-  font: var(--mat-sys-title-medium);
-  margin: 24px 0 8px;
-}
-
 .breakdown table {
   width: 100%;
   border-collapse: collapse;
+  font: var(--mat-sys-body-medium);
   font-variant-numeric: tabular-nums;
 
   th,
   td {
-    padding: 6px 8px;
+    padding: 8px 4px;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
     text-align: left;
+
+    &:first-child {
+      padding-left: 0;
+    }
+
+    &:last-child {
+      padding-right: 0;
+    }
+  }
+
+  th {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: 500;
   }
 
   .num {
     text-align: right;
+    white-space: nowrap;
   }
 
   tfoot td {
+    border-bottom: 0;
     font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    font: var(--mat-sys-body-large);
+
+    th,
+    td {
+      padding: 8px;
+    }
   }
 }
 

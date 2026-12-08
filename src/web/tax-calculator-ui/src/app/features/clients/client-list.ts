@@ -48,11 +48,11 @@ import { FieldErrorPipe } from '../../shared/field-error';
       <table mat-table [dataSource]="clients()">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Name</th>
-          <td mat-cell *matCellDef="let client">{{ client.name }}</td>
+          <td mat-cell *matCellDef="let client" data-label="Name">{{ client.name }}</td>
         </ng-container>
         <ng-container matColumnDef="email">
           <th mat-header-cell *matHeaderCellDef>Email</th>
-          <td mat-cell *matCellDef="let client">{{ client.email ?? '—' }}</td>
+          <td mat-cell *matCellDef="let client" data-label="Email">{{ client.email ?? '—' }}</td>
         </ng-container>
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
@@ -72,7 +72,6 @@ import { FieldErrorPipe } from '../../shared/field-error';
   styles: `
     mat-card { margin-bottom: 24px; }
     h2 { margin-top: 0; }
-    table { width: 100%; }
   `,
 })
 export class ClientList {

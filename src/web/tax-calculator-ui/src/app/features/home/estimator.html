@@ -106,7 +106,7 @@
         }
 
         <div class="form-actions">
-          <button mat-flat-button type="submit" [disabled]="loading()">Estimate my tax</button>
+          <button mat-flat-button type="submit" class="submit" [disabled]="loading()">Estimate my tax</button>
         </div>
         @if (loading()) {
           <mat-progress-bar mode="indeterminate" />
@@ -116,7 +116,7 @@
   </mat-card>
 
   @if (result(); as calculation) {
-    <section aria-live="polite" class="result">
+    <section #resultSection aria-live="polite" class="result">
       <h2>Your estimate</h2>
       <app-calculation-result [calculation]="calculation" />
     </section>

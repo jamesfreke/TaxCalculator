@@ -35,7 +35,15 @@ describe('App shell menu', () => {
     return { fixture, element, toggle, menu };
   }
 
-  beforeEach(() => profile.set(null));
+  // jsdom has no scrolling, so stand in for it and watch what the shell asks for.
+  let scrollTo: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    profile.set(null);
+    scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => scrollTo.mockRestore());
 
   it('starts closed and inert', async () => {
     const { toggle, menu } = await render();
@@ -71,6 +79,35 @@ describe('App shell menu', () => {
     await fixture.whenStable();
 
     expect(menu.classList).not.toContain('open');
+  });
+
+  it('starts a new page at the top but stays put when only the query changes', async () => {
+    const { fixture } = await render();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/invoices');
+    await fixture.whenStable();
+    scrollTo.mockClear();
+
+    await router.navigateByUrl('/invoices?page=2');
+    await fixture.whenStable();
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await router.navigateByUrl('/expenses');
+    await fixture.whenStable();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+  });
+
+  it('has a back-to-top button that stays out of the way at the top of the page', async () => {
+    const { element } = await render();
+    const button = element.querySelector<HTMLButtonElement>('.back-to-top')!;
+
+    expect(button.getAttribute('aria-label')).toBe('Back to top');
+    expect(button.classList).not.toContain('visible');
+    expect(button.inert).toBe(true);
+
+    button.click();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
   });
 
   it('closes on Escape and returns focus to the toggle', async () => {
